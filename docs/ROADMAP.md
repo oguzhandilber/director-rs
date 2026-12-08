@@ -4,12 +4,12 @@ Each milestone produces a **testable, runnable deliverable** verified on macOS A
 
 ---
 
-## Milestone `v0.1` — Headless `wgpu` Core, NV12 Hardware Export & Object-ID Critic
+## Milestone `v0.1` — Headless `wgpu` Core, NV12 Hardware Export & Object-ID Critic *(Completed)*
 
 **Goal:** Prove the end-to-end zero-browser pipeline on a single compiling Cargo workspace—rendering a stylized 3D miniature + crisp `vello` 2D overlay into a hardware-encoded 1080p60 MP4 and returning real `R32Uint` GPU diagnostics.
 
 ### Scope
-- **Workspace bootstrap:** `director-ir`, `director-layout`, `director-render`, `director-critic`, `director-encode`, `director-cli` pinned to `wgpu = "30"`, `vello = "0.11.0"`, `parley = "0.13.0"`, `taffy = "0.16.1"`, `glam = "0.34.3"`, `parry3d = "0.31.1"`.
+- **Workspace bootstrap:** `director-ir`, `director-layout`, `director-render`, `director-critic`, `director-encode`, `director-cli` pinned to `wgpu = "30"` (`30.0.2`), `vello = "0.12.1"`, `parley = "=0.13.0"` (`parlance = "=0.1.1"`), `taffy = "0.16.1"`, `glam = "0.34.3"`, `parry3d = "0.31.1"`, `schemars = "1.2.3"`, `jsonschema = "0.65.0"`.
 - **`director-ir`:** Core `SceneIR` `v1` structs/enums (`CanvasSpec`, `ShotIr`, `MotionCurve`, `TimeAnchor::AtMs`), `schemars 1.2.3` Draft 2020-12 export (`director schema`), and `jsonschema 0.60` pre-flight validator.
 - **`director-render`:**
   - `winit`-free headless `wgpu` initialization (Metal/Vulkan/DX12).

@@ -3,7 +3,31 @@
 An AI-native GPU video & cinematography engine in **Rust (`wgpu`)** for hybrid **2.5D/3D dioramas + 2D motion graphics**, built from the ground up for AI coding agents.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-architecture%20%26%20design-orange.svg)](docs/ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-v0.1%20working%20prototype-brightgreen.svg)](docs/ROADMAP.md)
+
+---
+
+## Quickstart (`v0.1`)
+
+Requires **Rust 1.92+** and **FFmpeg** (`h264_videotoolbox` / `hevc_videotoolbox` on macOS, or `libx264` fallback).
+
+```bash
+cargo test --workspace
+cargo build --release -p director-cli
+
+# 1. Inspect Draft 2020-12 JSON Schema
+./target/release/director schema | head -n 30
+
+# 2. Validate & run GPU R32Uint + WCAG semantic critic
+./target/release/director diagnose examples/diorama_demo.json
+./target/release/director diagnose examples/diorama_broken.json
+
+# 3. Render a single 1080p PNG frame or full 1080p60 BT.709 MP4
+./target/release/director snapshot examples/diorama_demo.json --time-ms 2500 -o out/snap.png
+./target/release/director render examples/diorama_demo.json -o out/demo.mp4
+```
+
+Measured on **Apple M4 Pro (24 GB, Metal + `hevc_videotoolbox`)**: `300` frames (`1920x1080 @ 60 fps`, 5.0s hybrid 3D diorama + Vello/Parley 2D chart) exported in **`1.47s` (`204.1 fps`)**, with GPU critic diagnostics evaluating in **`~3.6–4.4 ms`**.
 
 ---
 

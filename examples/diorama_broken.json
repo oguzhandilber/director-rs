@@ -1,0 +1,81 @@
+{
+  "schema_version": "v1",
+  "canvas": {
+    "aspect": "landscape_16x9",
+    "safe_zone": "standard_broadcast",
+    "fps": "fps60"
+  },
+  "theme": {
+    "style_pack": "paper_diorama_v1",
+    "palette": {
+      "bg_paper": "#EFE9DC",
+      "floor_matte": "#DFD7C8",
+      "ink_charcoal": "#242731",
+      "accent_amber": "#E56B24",
+      "card_surface": "#181A20",
+      "text_primary": "#FAF8F5",
+      "low_contrast_gray": "#D0C8B8"
+    }
+  },
+  "shots": [
+    {
+      "id": "shot_01_broken_composition",
+      "start": { "kind": "at_ms", "ms": 0 },
+      "end": { "kind": "at_ms", "ms": 5000 },
+      "environment": {
+        "room_half_extent": [4.0, 3.0],
+        "background": "bg_paper",
+        "floor_color": "floor_matte",
+        "key_light_azimuth_deg": 38.0,
+        "key_light_elevation_deg": 48.0
+      },
+      "nodes_3d": [
+        {
+          "id": "hero_rack",
+          "is_hero": true,
+          "shape": { "kind": "box", "size": [1.2, 2.2, 1.0] },
+          "material": { "kind": "paper_cel", "color": "ink_charcoal", "grain": 0.04 },
+          "placement": { "relation": "on_floor", "x": 0.0, "z": 0.0 },
+          "facing": { "mode": "yaw_degrees", "degrees": 15.0 }
+        }
+      ],
+      "camera": {
+        "recipe": "static",
+        "target_nodes": ["hero_rack"],
+        "shot_size": "medium",
+        "fill_ratio": 0.56,
+        "screen_bias": [0.0, 0.0],
+        "azimuth_deg": 25.0,
+        "elevation_deg": 20.0,
+        "fov_y_deg": 22.0,
+        "motion_amount": 0.0
+      },
+      "overlays_2d": [
+        {
+          "kind": "paper_card",
+          "id": "card_center_blocking",
+          "anchor": "center",
+          "max_width_pct": 0.42,
+          "surface": "card_surface",
+          "drop_shadow": true,
+          "children": [
+            {
+              "kind": "heading",
+              "id": "chart_title",
+              "text": "Blocking Card Over Hero",
+              "color": "text_primary"
+            }
+          ]
+        },
+        {
+          "kind": "caption",
+          "id": "caption_low_contrast",
+          "anchor": "bottom_center",
+          "text": "Unreadable low-contrast caption without scrim",
+          "text_color": "low_contrast_gray",
+          "scrim": false
+        }
+      ]
+    }
+  ]
+}

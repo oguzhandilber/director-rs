@@ -7,21 +7,21 @@ This document synthesizes deep research across the late-2026 Rust GPU/2D/3D crat
 ## 1. Verified Rust Crate Matrix & Version Alignment
 
 A critical finding from crate verification is version coupling around **`wgpu`** and **`glam`**:
-1. **`wgpu` vs. `vello` alignment:** As of December 2026, crates.io `wgpu` is at **`31.0.1`**, whereas Linebender's GPU 2D crates (`vello 0.11.0` and `vello_gpu 0.5.0`) pin **`wgpu ^30.0.0`**. Because Rust treats `wgpu 30` and `wgpu 31` as distinct incompatible types, `director-rs` standardizes on **`wgpu = "30"`** (or `vello::wgpu`) so 3D diorama passes, GPU semantic critic passes, compute `RGBA -> NV12`, and `vello` 2D overlays share one `Device`, `Queue`, and texture graph with zero CPU roundtrips. *(Upgrade to `wgpu 31` is deferred until `vello` advances, or bypassed if using `vello_cpu 0.4.0`.)*
-2. **`glam` alignment:** `parry3d 0.31.1` migrated from `nalgebra` to `glam` (via `glamx ^0.3`, currently targeting `glam 0.34.x`), while latest `glam` is `0.35.0`. `director-rs` pins **`glam = "0.34"`** so scene math, camera splines, and `parry3d` collision queries share identical `Vec3`/`Quat`/`Mat4` types.
+1. **`wgpu` vs. `vello` alignment:** As of December 2026, crates.io `wgpu` is at **`31.0.1`**, whereas Linebender's GPU 2D crates (`vello 0.12.1` and `vello_gpu 0.5.0`) pin **`wgpu ^30.0.0`**. Because Rust treats `wgpu 30` and `wgpu 31` as distinct incompatible types, `director-rs` standardizes on **`wgpu = "30"`** (`30.0.2`) so 3D diorama passes, GPU semantic critic passes, compute `RGBA -> NV12`, and `vello` 2D overlays share one `Device`, `Queue`, and texture graph with zero CPU roundtrips. *(For Rust 1.92 compatibility, `parley` is pinned to `=0.13.0` with `parlance =0.1.1`, as `parley 0.14.0` / `parlance 0.1.2` bumped MSRV to Rust 1.96.)*
+2. **`glam` alignment:** `parry3d 0.31.1` migrated from `nalgebra` to `glam` (via `glamx ^0.3`, currently targeting `glam 0.34.x`), while latest `glam` is `0.35.0`. `director-rs` pins **`glam = "0.34"`** (`0.34.3`) so scene math, camera splines, and `parry3d` collision queries share identical `Vec3`/`Quat`/`Mat4` types.
 
 | Subsystem | Crate | Verified Version (Late 2026) | Role in `director-rs` | Alignment / Caveats |
 | :--- | :--- | :--- | :--- | :--- |
-| **GPU HAL & Compute** | `wgpu` | `30.0.x` (latest `31.0.1`) | Offscreen 3D, critic compute, NV12 compute | Pinned to `30` to match `vello 0.11.0`; `TexelCopyTextureInfo` / `PollType` modern API |
-| **2D Vector GPU** | `vello` | `0.11.0` | Compute-shader 2D motion graphics & captions | Renders into `Rgba8Unorm` (`STORAGE_BINDING`) on shared `wgpu 30` device |
-| **2D Text Shaping** | `parley` | `0.13.0` | Rich text layout, HarfRust shaping, Fontique | Shares `peniko`/`kurbo` primitives natively with `vello::Scene::draw_glyphs` |
+| **GPU HAL & Compute** | `wgpu` | `30.0.2` (latest `31.0.1`) | Offscreen 3D, critic compute, NV12 compute | Pinned to `30` to match `vello 0.12.1`; `TexelCopyTextureInfo` / `PollType` modern API |
+| **2D Vector GPU** | `vello` | `0.12.1` | Compute-shader 2D motion graphics & captions | Renders into `Rgba8Unorm` (`STORAGE_BINDING`) on shared `wgpu 30` device |
+| **2D Text Shaping** | `parley` | `=0.13.0` (`parlance =0.1.1`) | Rich text layout, HarfRust shaping, Fontique | Shares `peniko`/`kurbo` primitives natively with `vello::Scene::draw_glyphs` |
 | **Font Introspection** | `skrifa` | `0.50.0` | Font metrics & glyph outlines | Used internally by `parley` and `vello` |
 | **SVG Lowering** | `usvg` | `0.50.0` | Parse/simplify SVGs to vector paths | Use `usvg` without `resvg` CPU rasterization; draw paths on GPU via `vello` |
 | **2D Layout Solver** | `taffy` | `0.16.1` | Flexbox & CSS Grid for cards, charts, HUDs | Uses `compute_layout_with_measure` + `parley` text measurement |
-| **3D Math** | `glam` | `0.34.3` | Vectors, quaternions, matrices, splines | Matched to `parry3d 0.31.1` |
+| **3D Math** | `glam` | `0.34.3` | Vectors, quaternions, matrices, splines | Matched to `parry3d 0.31.1`; uses `glam::camera::rh::proj::directx` for WebGPU NDC |
 | **3D Collision / Raycast** | `parry3d` | `0.31.1` | OBB separation, `RayCast`, `cast_shape` sweeps | Supports `enhanced-determinism` (`glamx/scalar-math`) across arm64/x86_64 |
 | **3D Asset Loader** | `gltf` | `1.4.1` | glTF 2.0 / GLB mesh, material & anim loading | Industry-standard Rust loader |
-| **Schema & Validation** | `schemars` / `jsonschema` | `1.2.3` / `0.60.x` | Draft 2020-12 JSON Schema & multi-error lint | `#[serde(deny_unknown_fields)]` catches hallucinated keys cleanly |
+| **Schema & Validation** | `schemars` / `jsonschema` | `1.2.3` / `0.65.0` | Draft 2020-12 JSON Schema & multi-error lint | `default-features = false` avoids `reqwest`/`rustls`; `#[serde(deny_unknown_fields)]` catches hallucinated keys |
 | **Audio Decode / Resample** | `symphonia` / `rubato` / `hound` | `0.6.1` / `5.0.1` / `3.5.1` | Pure-Rust audio decode, `48 kHz` resample, WAV | Note: `symphonia` `0.6.1` AAC lacks gapless priming trim; prefer WAV/FLAC/MP3 stems |
 | **Content Hashing** | `blake3` | `1.8.3` | Canonical SceneIR subtree & chunk caching | GB/s hashing; paired with atomic `.tmp` + `rename` |
 | **MCP Server SDK** | `rmcp` | `3.12.1` | Official Rust MCP SDK (`stdio` + Axum HTTP) | Uses `#[tool_router]` + `schemars` |

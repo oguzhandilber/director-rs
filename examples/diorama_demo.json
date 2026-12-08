@@ -1,0 +1,155 @@
+{
+  "schema_version": "v1",
+  "canvas": {
+    "aspect": "landscape_16x9",
+    "safe_zone": "standard_broadcast",
+    "fps": "fps60"
+  },
+  "theme": {
+    "style_pack": "paper_diorama_v1",
+    "palette": {
+      "bg_paper": "#EFE9DC",
+      "floor_matte": "#DFD7C8",
+      "ink_charcoal": "#242731",
+      "desk_oak": "#A97C50",
+      "monitor_cream": "#E8DFCE",
+      "accent_amber": "#E56B24",
+      "card_surface": "#181A20",
+      "text_primary": "#FAF8F5",
+      "text_muted": "#CBD2DF",
+      "scrim_dark": "#101218DC"
+    }
+  },
+  "shots": [
+    {
+      "id": "shot_01_server_surge",
+      "start": { "kind": "at_ms", "ms": 0 },
+      "end": { "kind": "at_ms", "ms": 5000 },
+      "environment": {
+        "room_half_extent": [4.0, 3.0],
+        "background": "bg_paper",
+        "floor_color": "floor_matte",
+        "key_light_azimuth_deg": 38.0,
+        "key_light_elevation_deg": 48.0
+      },
+      "nodes_3d": [
+        {
+          "id": "hero_rack",
+          "is_hero": true,
+          "shape": { "kind": "box", "size": [1.1, 2.2, 0.9] },
+          "material": { "kind": "paper_cel", "color": "ink_charcoal", "grain": 0.04 },
+          "placement": { "relation": "on_floor", "x": -0.35, "z": 0.15 },
+          "facing": { "mode": "yaw_degrees", "degrees": 18.0 }
+        },
+        {
+          "id": "energy_orb",
+          "is_hero": false,
+          "shape": { "kind": "sphere", "radius": 0.28 },
+          "material": { "kind": "emissive_cel", "color": "accent_amber", "intensity": 2.2 },
+          "placement": {
+            "relation": "on_top_of",
+            "target_id": "hero_rack",
+            "align": "center",
+            "margin": 0.08
+          },
+          "enter": {
+            "at": { "kind": "at_ms", "ms": 350 },
+            "curve": { "kind": "spring", "preset": "bouncy" }
+          }
+        },
+        {
+          "id": "desk_prop",
+          "is_hero": false,
+          "shape": { "kind": "box", "size": [1.7, 0.8, 0.9] },
+          "material": { "kind": "paper_cel", "color": "desk_oak", "grain": 0.05 },
+          "placement": {
+            "relation": "against_wall",
+            "wall": "north",
+            "margin": 0.35,
+            "along_wall_offset": -1.45
+          }
+        },
+        {
+          "id": "crt_monitor",
+          "is_hero": false,
+          "shape": { "kind": "box", "size": [0.55, 0.48, 0.42] },
+          "material": { "kind": "paper_cel", "color": "monitor_cream", "grain": 0.03 },
+          "placement": {
+            "relation": "on_top_of",
+            "target_id": "desk_prop",
+            "align": "center",
+            "margin": 0.0
+          },
+          "facing": { "mode": "look_at_node", "target_id": "hero_rack" }
+        }
+      ],
+      "camera": {
+        "recipe": "dolly_in",
+        "target_nodes": ["hero_rack", "energy_orb"],
+        "shot_size": "medium",
+        "fill_ratio": 0.56,
+        "screen_bias": [-0.24, 0.0],
+        "azimuth_deg": 28.0,
+        "elevation_deg": 22.0,
+        "fov_y_deg": 22.0,
+        "motion_amount": 0.14
+      },
+      "overlays_2d": [
+        {
+          "kind": "paper_card",
+          "id": "card_compute_chart",
+          "anchor": "middle_right",
+          "max_width_pct": 0.36,
+          "surface": "card_surface",
+          "drop_shadow": true,
+          "enter": {
+            "at": { "kind": "at_ms", "ms": 200 },
+            "curve": { "kind": "spring", "preset": "snappy" }
+          },
+          "children": [
+            {
+              "kind": "heading",
+              "id": "chart_title",
+              "text": "Compute Demand (2022–2026)",
+              "color": "text_primary"
+            },
+            {
+              "kind": "body_text",
+              "id": "chart_subtitle",
+              "text": "Programmatic GPU pipelines scale 5.5x faster than browser renderers.",
+              "color": "text_muted"
+            },
+            {
+              "kind": "bar_chart",
+              "id": "chart_bars",
+              "accent": "accent_amber",
+              "label_color": "text_primary",
+              "bars": [
+                { "label": "2022", "value": 18.0 },
+                { "label": "2024", "value": 56.0 },
+                { "label": "2026", "value": 100.0 }
+              ],
+              "animate_bars": {
+                "at": { "kind": "at_ms", "ms": 550 },
+                "curve": { "kind": "ease", "curve": "cubic_out", "duration_ms": 900 }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "caption",
+          "id": "caption_intro",
+          "anchor": "bottom_center",
+          "text": "Hybrid 3D dioramas rendered directly on GPU without Chromium.",
+          "text_color": "text_primary",
+          "scrim": true,
+          "scrim_color": "scrim_dark",
+          "enter": {
+            "at": { "kind": "at_ms", "ms": 300 },
+            "curve": { "kind": "ease", "curve": "cubic_out", "duration_ms": 350 }
+          }
+        }
+      ]
+    }
+  ]
+}

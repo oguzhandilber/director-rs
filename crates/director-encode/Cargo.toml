@@ -1,0 +1,13 @@
+[package]
+name = "director-encode"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bytemuck.workspace = true
+director-ir.workspace = true
+director-layout.workspace = true
+director-render.workspace = true
+wgpu.workspace = true
