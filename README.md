@@ -2,17 +2,67 @@
 
 An AI-native GPU video & cinematography engine in **Rust (`wgpu`)** for hybrid **2.5D/3D dioramas + 2D motion graphics**, built from the ground up for AI coding agents.
 
-> Status: Architecture & Technical Research Phase (pre-v0.1).
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/status-architecture%20%26%20design-orange.svg)](docs/ROADMAP.md)
+
+---
 
 ## Why `director-rs`?
 
-Existing video tools (Blender, Three.js, Remotion) were built for human GUIs or browser DOMs, causing AI agents to suffer from spatial coordinate hallucinations, Chromium memory crashes on long videos, and visual blindness. `director-rs` replaces fragile raw coordinates and headless browsers with:
+Existing video and 3D tools were designed for human GUIs (Blender, After Effects) or web browser DOMs (Remotion, HyperFrames, Three.js). When AI coding agents try to produce 5–15 minute YouTube documentaries or explainers with them, they consistently hit the same structural failures:
 
-- **Semantic Scene IR + Spatial Solver** (`on_floor`, `against_wall`, `facing`, `taffy` 2D layout)
-- **Cinematography Grammar** (shot presets, collision-free camera splines, ACES color pipeline)
-- **Unified `wgpu` Render Graph** (3D diorama + 2.5D parallax + 2D vector/typography + post-processing)
-- **Engine-Native Semantic Critic** (GPU Object-ID & Depth passes returning occlusion/clipping JSON diagnostics)
-- **Audio-Master Timeline** (ASR word-timestamp sync & hardware-accelerated MP4 export)
+1. **Spatial coordinate hallucinations:** Guessing raw `(x, y, z)` coordinates causes overlapping props, floating furniture, and cameras clipping through walls.
+2. **Chromium & IPC bottlenecks:** Spinning up headless browser tabs for 1080p60/4K long-form renders burns gigabytes of RAM, crashes mid-render, and pays `RGBA` CPU readback + `swscale` penalties.
+3. **Visual blindness:** Agents cannot tell if a subtitle overlaps a hero character's face or fails contrast checks without slow, expensive vision-model screenshot loops.
+4. **Imperative timeline fragility:** Relative offsets and stateful animation generators drift out of sync with narration and break parallel chunk rendering.
+
+**`director-rs`** solves these at the engine core:
+
+- **LLM-Proof Semantic `SceneIR`:** Typed enums and Schema Draft 2020-12 (`schemars`) with audio-master timing (`at_word`, `after_beat`)—zero raw coordinate guessing.
+- **Deterministic Spatial Solvers:** 2D Flexbox/Grid layout (`taffy` + `parley`) paired with a 3D diorama relation solver (`on_floor`, `on_top_of`, `against_wall`, `facing`) and collision-free camera splines (`glam` + `parry3d`).
+- **Unified `wgpu` Render Graph:** Stylized miniature 3D dioramas (soft PCF/PCSS shadows, SSAO, cel/paper-craft shading, tilt-shift DoF, Sobel outlines, ACES Filmic) composited in the same GPU pipeline with crisp vector/text motion graphics (`vello` + `parley`)—no Chromium, no Node.js.
+- **Engine-Native GPU Semantic Critic:** Renders `R32Uint` Object-ID + `Depth32Float` + underlay luminance buffers and reduces them via WGSL compute shaders into `< 8 KB` diagnostic JSON (`hero_occlusion_pct`, `TEXT_OVER_SUBJECT`, `WCAG_CONTRAST_FAIL`, `STATIC_HOLD_TOO_LONG`) in milliseconds.
+- **High-Throughput Hardware Export & Audio Mixing:** GPU compute `RGBA -> NV12` readback piped directly to hardware encoders (`hevc_videotoolbox` / `h264_nvenc` / `h264_vaapi`), pure-Rust `48 kHz` `f32` deterministic audio mixing (`symphonia` + `rubato`), and `blake3` content-addressed shot caching.
+- **Compact Transactional MCP + Agent Skill:** Built on `rmcp` (stdio & Streamable HTTP) with Copy-on-Write transactions (`tx`) and an `agentskills.io` `SKILL.md` closed-loop workflow.
+
+---
+
+## Planned Cargo Workspace
+
+```text
+director-rs/
+├── crates/
+│   ├── director-ir/       # SceneIR AST, JSON Schema (schemars 1.2), WordToken adapters
+│   ├── director-layout/   # 2D Taffy + Parley layout & 3D glam + parry3d diorama/camera solver
+│   ├── director-render/   # Headless wgpu (v30) unified 3D diorama + Vello 2D pipeline
+│   ├── director-critic/   # R32Uint/Depth WGSL compute reduction & temporal pacing linter
+│   ├── director-audio/    # Deterministic 48kHz f32 mixer (symphonia + rubato + ducking)
+│   ├── director-encode/   # WGSL RGBA->NV12 compute pass, ring readback, FFmpeg / concat
+│   ├── director-cli/      # `director` CLI (validate, solve, inspect, snapshot, render)
+│   └── director-mcp/      # `rmcp` MCP server (stdio + Streamable HTTP) + embedded SKILL.md
+└── docs/
+    ├── RESEARCH.md        # Late-2026 crate verification, benchmarks & competitor teardown
+    ├── ARCHITECTURE.md    # Workspace architecture, unified render graph & caching model
+    ├── SCENE_IR_SPEC.md   # v0.1 SceneIR schema, Fern/Paper-style example & critic JSON
+    └── ROADMAP.md         # Phased execution milestones (v0.1 -> v1.0)
+```
+
+---
+
+## Target Aesthetic (v0.1 Focus)
+
+`director-rs` prioritizes **Hybrid 2.5D/3D Dioramas + 2D Motion Graphics** (inspired by *Fern* and *Paper Billions* documentary/explainer productions):
+- Tactile miniature 3D environments with warm key lighting, soft contact shadows, SSAO grounding, paper/clay surface micro-grain, and tilt-shift depth of field.
+- Razor-sharp animated charts, callout cards, lower-thirds, and word-synced captions composited cleanly *after* 3D DoF and tone mapping.
+
+---
+
+## Documentation
+
+- [Technical Research & Crate Matrix](docs/RESEARCH.md)
+- [System Architecture & Render Graph](docs/ARCHITECTURE.md)
+- [Scene IR Specification & Diagnostics](docs/SCENE_IR_SPEC.md)
+- [Implementation Roadmap (v0.1 – v1.0)](docs/ROADMAP.md)
 
 ## License
 
